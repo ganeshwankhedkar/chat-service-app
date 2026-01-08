@@ -1,0 +1,81 @@
+
+<!-- src/main/resources/logback-spring.xml -->
+<configuration>
+    <property name="LOG_LEVEL" value="${LOG_LEVEL:DEBUG}" />
+    <property name="APP_NAME" value="${spring.application.name:app}" />
+    <property name="LOG_PATH" value="./logs" />
+    <property name="LOG_FILE_NAME" value="application_logback" />
+
+    <!-- Console appender with JSON -->
+    <!--<appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            &lt;!&ndash; You can add custom fields &ndash;&gt;
+            <customFields>{"app":"${APP_NAME}","env":"${SPRING_PROFILES_ACTIVE:-dev}"}</customFields>
+
+            <fieldNames>
+                <mdc>mdc</mdc>
+            </fieldNames>
+
+        </encoder>
+    </appender>-->
+
+    <!-- Optional: rolling file appender for local/VMs -->
+    <!--<appender name="JSON_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/app.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>logs/app-%d{yyyy-MM-dd}.log.gz</fileNamePattern>
+            <maxHistory>7</maxHistory>
+        </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder"/>
+    </appender>-->
+
+    <appender name="ConsoleOutput"
+              class="ch.qos.logback.core.ConsoleAppender">
+        <!--<layout class="ch.qos.logback.classic.PatternLayout">
+            <Pattern>
+                %white(%d{ISO8601}) %highlight(%-5level) [%yellow(%t)] : %msg%n%throwable
+            </Pattern>
+        </layout>-->
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>{"app":"${APP_NAME}","env":"${SPRING_PROFILES_ACTIVE:-dev}"}</customFields>
+
+            <fieldNames>
+                <mdc>mdc</mdc>
+            </fieldNames>
+
+        </encoder>
+    </appender>
+
+    <appender name="LogFile"
+              class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/${LOG_FILE_NAME}.log</file>
+        <encoder
+                class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <Pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level : %msg%n
+            </Pattern>
+        </encoder>
+
+        <!-- Setting up a rolling policy with rolling done
+              daily and when file size is 10MB-->
+        <rollingPolicy
+                class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/archived/${LOG_FILE_NAME}-%d{yyyy-MM-dd}.%i.log
+            </fileNamePattern>
+            <timeBasedFileNamingAndTriggeringPolicy
+                    class="ch.qos.logback.core.rolling.SizeAndTimeBasedFileNamingAndTriggeringPolicy">
+                <maxFileSize>10MB</maxFileSize>
+            </timeBasedFileNamingAndTriggeringPolicy>
+        </rollingPolicy>
+    </appender>
+
+    <root level="info">
+        <appender-ref ref="LogFile" />
+        <appender-ref ref="ConsoleOutput" />
+    </root>
+
+    <!--<root level="${LOG_LEVEL}">
+        <appender-ref ref="JSON_CONSOLE"/>
+        &lt;!&ndash; For non-container workloads, you can also reference JSON_FILE &ndash;&gt;
+        &lt;!&ndash; <appender-ref ref="JSON_FILE"/> &ndash;&gt;
+    </root>-->
+</configuration>

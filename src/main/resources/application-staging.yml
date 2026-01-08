@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/chatdb
+    username: postgres
+    password: admin
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+    #session:
+    #store-type:redis
+    #redis:
+    #host:localhost
+    #port:6379
+    # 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
+
+server:
+  port: 8081
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
